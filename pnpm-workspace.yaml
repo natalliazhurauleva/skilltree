@@ -3,5 +3,9 @@ packages:
   - packages/*
 
 allowBuilds:
-  # Prebuilt binaries are published, so the native build is not needed.
+  # Downloads the engine that runs migrations.
+  '@prisma/engines': true
+  # These publish prebuilt binaries or only check the Node.js version.
   '@parcel/watcher': false
+  esbuild: false
+  prisma: false

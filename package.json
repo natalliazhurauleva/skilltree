@@ -8,14 +8,17 @@
     "node": ">=26"
   },
   "scripts": {
-    "generate": "pnpm --filter @skilltree/domain run build",
+    "generate": "pnpm --filter @skilltree/domain run build && pnpm --filter @skilltree/api run db:generate",
     "dev": "pnpm run generate && pnpm --parallel --recursive run dev",
-    "build": "pnpm --recursive run build",
+    "build": "pnpm run generate && pnpm --recursive run build",
     "typecheck": "pnpm run generate && pnpm --recursive run typecheck",
     "test": "pnpm run generate && pnpm --recursive run test",
     "lint": "pnpm run generate && eslint . --max-warnings 0",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:migrate": "pnpm --filter @skilltree/api run db:migrate",
+    "db:deploy": "pnpm --filter @skilltree/api run db:deploy",
+    "db:seed": "pnpm run generate && pnpm --filter @skilltree/api run db:seed"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
