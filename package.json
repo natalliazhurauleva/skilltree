@@ -8,11 +8,12 @@
     "node": ">=26"
   },
   "scripts": {
-    "dev": "pnpm --parallel --recursive run dev",
+    "generate": "pnpm --filter @skilltree/domain run build",
+    "dev": "pnpm run generate && pnpm --parallel --recursive run dev",
     "build": "pnpm --recursive run build",
-    "typecheck": "pnpm --recursive run typecheck",
-    "test": "pnpm --recursive run test",
-    "lint": "eslint . --max-warnings 0",
+    "typecheck": "pnpm run generate && pnpm --recursive run typecheck",
+    "test": "pnpm run generate && pnpm --recursive run test",
+    "lint": "pnpm run generate && eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
