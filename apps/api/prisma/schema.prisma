@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  sessions Session[]
+  roadmaps Roadmap[]
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  /// Only a hash is stored, so a leaked database does not expose working sessions.
+  tokenHash String   @unique
+  userId    String   @db.Uuid
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum RoadmapKind {
+  TEMPLATE
+  PERSONAL
+}
+
+/// Templates have a key and no owner. Personal roadmaps have an owner and no key.
+/// The migration enforces this with a check constraint.
+model Roadmap {
+  id               String      @id @default(uuid()) @db.Uuid
+  kind             RoadmapKind
+  title            String
+  description      String      @default("")
+  templateKey      String?     @unique
+  ownerId          String?     @db.Uuid
+  sourceTemplateId String?     @db.Uuid
+  createdAt        DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime    @updatedAt @db.Timestamptz(3)
+
+  owner          User?             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  sourceTemplate Roadmap?          @relation("RoadmapCopies", fields: [sourceTemplateId], references: [id], onDelete: SetNull)
+  copies         Roadmap[]         @relation("RoadmapCopies")
+  skills         Skill[]
+  dependencies   SkillDependency[]
+
+  @@index([ownerId])
+  @@index([sourceTemplateId])
+}
+
+/// "Locked" and "available" are not stored. They are derived from the dependencies.
+enum SkillProgress {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+model Skill {
+  id             String        @id @default(uuid()) @db.Uuid
+  roadmapId      String        @db.Uuid
+  title          String
+  description    String        @default("")
+  estimatedHours Int
+  /// Empty until the user moves the skill. Until then the layout is automatic.
+  positionX      Float?
+  positionY      Float?
+  progress       SkillProgress @default(NOT_STARTED)
+  completedAt    DateTime?     @db.Timestamptz(3)
+  notes          String        @default("")
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
+
+  roadmap       Roadmap           @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  prerequisites SkillDependency[] @relation("Skill")
+  unlocks       SkillDependency[] @relation("Prerequisite")
+  resources     Resource[]
+  exercises     Exercise[]
+
+  /// Lets dependencies reference a skill together with its roadmap.
+  @@unique([id, roadmapId])
+  @@index([roadmapId])
+}
+
+/// Both foreign keys include the roadmap, so a dependency cannot connect two roadmaps.
+model SkillDependency {
+  prerequisiteId String @db.Uuid
+  skillId        String @db.Uuid
+  roadmapId      String @db.Uuid
+
+  roadmap      Roadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  prerequisite Skill   @relation("Prerequisite", fields: [prerequisiteId, roadmapId], references: [id, roadmapId], onDelete: Cascade)
+  skill        Skill   @relation("Skill", fields: [skillId, roadmapId], references: [id, roadmapId], onDelete: Cascade)
+
+  @@id([prerequisiteId, skillId])
+  @@index([skillId])
+  @@index([roadmapId])
+}
+
+enum ResourceType {
+  ARTICLE
+  COURSE
+  DOCS
+  VIDEO
+}
+
+model Resource {
+  id      String       @id @default(uuid()) @db.Uuid
+  skillId String       @db.Uuid
+  title   String
+  url     String
+  type    ResourceType
+  order   Int
+
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@index([skillId])
+}
+
+model Exercise {
+  id          String    @id @default(uuid()) @db.Uuid
+  skillId     String    @db.Uuid
+  title       String
+  order       Int
+  completedAt DateTime? @db.Timestamptz(3)
+
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@index([skillId])
+}
