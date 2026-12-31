@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+
+allowBuilds:
+  # Prebuilt binaries are published, so the native build is not needed.
+  '@parcel/watcher': false
