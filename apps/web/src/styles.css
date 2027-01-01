@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+
+/* Each colour has a light and a dark value. The system setting decides which one is used. */
+:root {
+  color-scheme: light dark;
+}
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-*: initial;
+  --color-canvas: light-dark(#f5f7f3, #0d110f);
+  --color-surface: light-dark(#ffffff, #151a17);
+  --color-line: light-dark(#dde3da, #28312b);
+  --color-control: light-dark(#8b978d, #66736a);
+  --color-ink: light-dark(#141a16, #ecf1ed);
+  --color-muted: light-dark(#57625a, #9ba89f);
+
+  --color-accent: light-dark(#1c7348, #63d397);
+  --color-accent-strong: light-dark(#155a38, #86e0b0);
+  --color-on-accent: light-dark(#ffffff, #07150d);
+  --color-danger: light-dark(#b3261e, #ff9a90);
+
+  /* Skill statuses */
+  --color-completed: light-dark(#1c7348, #63d397);
+  --color-progress: light-dark(#945600, #f0b650);
+  --color-available: light-dark(#2a5bc7, #8fb3ff);
+  --color-locked: light-dark(#6c776f, #7f8c83);
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
