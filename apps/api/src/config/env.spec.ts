@@ -3,8 +3,12 @@ import { validateEnv } from './env.js';
 const DATABASE_URL = 'postgresql://user:password@localhost:5432/skilltree';
 
 describe('validateEnv', () => {
-  it('uses the default port when none is set', () => {
-    expect(validateEnv({ DATABASE_URL })).toEqual({ API_PORT: 3000, DATABASE_URL });
+  it('fills in the defaults', () => {
+    expect(validateEnv({ DATABASE_URL })).toEqual({
+      NODE_ENV: 'development',
+      API_PORT: 3000,
+      DATABASE_URL,
+    });
   });
 
   it('converts the port to a number', () => {

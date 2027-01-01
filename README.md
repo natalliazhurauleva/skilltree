@@ -17,7 +17,8 @@ pnpm db:seed
 pnpm dev
 ```
 
-The web app runs at http://localhost:5180 and the API at http://localhost:3000/api.
+The web app runs at http://localhost:5180 and the API at http://localhost:3000/api. The API
+documentation is at http://localhost:3000/api/docs.
 
 `pnpm db:deploy` applies the migrations and `pnpm db:seed` adds the roadmap templates. Both are safe
 to run again.
