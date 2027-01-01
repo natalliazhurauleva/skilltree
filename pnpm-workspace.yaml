@@ -8,4 +8,7 @@ allowBuilds:
   # These publish prebuilt binaries or only check the Node.js version.
   '@parcel/watcher': false
   esbuild: false
+  msw: false
   prisma: false
+  # Sends install statistics.
+  '@scarf/scarf': false

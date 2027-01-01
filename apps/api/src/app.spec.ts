@@ -1,20 +1,15 @@
 import type { Server } from 'node:http';
 import { jest } from '@jest/globals';
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { AppModule } from './app.module.js';
-import { configureApp } from './configure-app.js';
 import { PrismaService } from './database/prisma.service.js';
+import { createTestApp } from './testing/create-test-app.js';
 
 describe('API', () => {
   let app: INestApplication<Server>;
 
   beforeAll(async () => {
-    const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = module.createNestApplication();
-    configureApp(app);
-    await app.init();
+    app = await createTestApp();
   });
 
   afterAll(async () => {
@@ -40,5 +35,16 @@ describe('API', () => {
     const response = await request(app.getHttpServer()).get('/health');
 
     expect(response.status).toBe(404);
+  });
+
+  it('publishes OpenAPI documentation with the validation rules', async () => {
+    const response = await request(app.getHttpServer()).get('/api/docs-json');
+
+    expect(response.body).toMatchObject({
+      paths: { '/api/auth/sign-up': { post: {} } },
+      components: {
+        schemas: { SignUpDto: { properties: { password: { minLength: 8, maxLength: 128 } } } },
+      },
+    });
   });
 });
