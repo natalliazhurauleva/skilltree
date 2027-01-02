@@ -20,15 +20,24 @@ import {
 } from '@nestjs/swagger';
 import type { Roadmap, User } from '@skilltree/domain';
 import { CurrentUser } from '../auth/auth.decorators.js';
-import { CreateRoadmapDto, RoadmapDto, UpdateRoadmapDto } from './roadmaps.dto.js';
+import {
+  CreateFromTemplateDto,
+  CreateRoadmapDto,
+  RoadmapDto,
+  UpdateRoadmapDto,
+} from './roadmaps.dto.js';
 import { RoadmapsService } from './roadmaps.service.js';
+import { TemplatesService } from './templates.service.js';
 
 @ApiTags('Roadmaps')
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'No valid session' })
 @Controller('roadmaps')
 export class RoadmapsController {
-  constructor(private readonly roadmaps: RoadmapsService) {}
+  constructor(
+    private readonly roadmaps: RoadmapsService,
+    private readonly templates: TemplatesService,
+  ) {}
 
   @Get()
   @ApiOkResponse({ type: [RoadmapDto], description: 'Your roadmaps, newest first' })
@@ -40,6 +49,16 @@ export class RoadmapsController {
   @ApiCreatedResponse({ type: RoadmapDto })
   create(@CurrentUser() user: User, @Body() body: CreateRoadmapDto): Promise<Roadmap> {
     return this.roadmaps.create(user.id, body);
+  }
+
+  @Post('from-template')
+  @ApiCreatedResponse({ type: RoadmapDto, description: 'Your own copy, with no progress yet' })
+  @ApiNotFoundResponse({ description: 'No such template' })
+  createFromTemplate(
+    @CurrentUser() user: User,
+    @Body() body: CreateFromTemplateDto,
+  ): Promise<Roadmap> {
+    return this.templates.copy(user.id, body.templateKey);
   }
 
   @Get(':id')

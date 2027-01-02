@@ -18,6 +18,18 @@ export const roadmapSchema = z.object({
   estimatedHours: z.int().nonnegative(),
 });
 
+/** A ready-made roadmap that users can copy. */
+export const roadmapTemplateSchema = z.object({
+  key: z.string(),
+  title: z.string(),
+  description: z.string(),
+  skillCount: z.int().nonnegative(),
+  estimatedHours: z.int().nonnegative(),
+});
+
+export const createFromTemplateSchema = z.object({ templateKey: z.string().min(1).max(100) });
+
 export type CreateRoadmapInput = z.infer<typeof createRoadmapSchema>;
 export type UpdateRoadmapInput = z.infer<typeof updateRoadmapSchema>;
 export type Roadmap = z.infer<typeof roadmapSchema>;
+export type RoadmapTemplate = z.infer<typeof roadmapTemplateSchema>;
