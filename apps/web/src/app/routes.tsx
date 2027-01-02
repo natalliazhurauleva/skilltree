@@ -3,9 +3,10 @@ import { AuthLayout } from '../features/auth/auth-layout';
 import { SignedInOnly, VisitorsOnly } from '../features/auth/session-routes';
 import { SignInPage } from '../features/auth/sign-in-page';
 import { SignUpPage } from '../features/auth/sign-up-page';
+import { LibraryPage } from '../features/roadmaps/library-page';
+import { TemplatesPage } from '../features/roadmaps/templates-page';
 import { PageMessage } from '../shared/ui/page-message';
 import { AppLayout } from './app-layout';
-import { HomePage } from './home-page';
 
 export const routes: RouteObject[] = [
   {
@@ -17,7 +18,15 @@ export const routes: RouteObject[] = [
     children: [
       {
         element: <SignedInOnly />,
-        children: [{ element: <AppLayout />, children: [{ index: true, element: <HomePage /> }] }],
+        children: [
+          {
+            element: <AppLayout />,
+            children: [
+              { index: true, element: <LibraryPage /> },
+              { path: 'templates', element: <TemplatesPage /> },
+            ],
+          },
+        ],
       },
       {
         element: <VisitorsOnly />,

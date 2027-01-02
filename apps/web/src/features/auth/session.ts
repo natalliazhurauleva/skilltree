@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { ApiError, request } from '../../shared/api/request';
 
 /** The signed-in user, or `null` for a visitor. */
-const sessionQuery = queryOptions({
+export const sessionQuery = queryOptions({
   queryKey: ['session'],
   queryFn: async (): Promise<User | null> => {
     try {

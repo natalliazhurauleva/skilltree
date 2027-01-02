@@ -1,13 +1,9 @@
 import { LoaderCircle } from 'lucide-react';
 import type { ComponentProps } from 'react';
-
-const variants = {
-  primary: 'bg-accent text-on-accent hover:bg-accent-strong',
-  secondary: 'border border-line bg-surface hover:border-control',
-};
+import { buttonClasses, type ButtonVariant } from './button-classes';
 
 interface ButtonProps extends ComponentProps<'button'> {
-  variant?: keyof typeof variants;
+  variant?: ButtonVariant;
   isLoading?: boolean;
 }
 
@@ -30,7 +26,7 @@ export function Button({
         if (isLoading) event.preventDefault();
         else onClick?.(event);
       }}
-      className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors disabled:opacity-60 aria-disabled:cursor-progress aria-disabled:opacity-75 ${variants[variant]} ${className}`}
+      className={`${buttonClasses(variant)} disabled:opacity-60 aria-disabled:cursor-progress aria-disabled:opacity-75 ${className}`}
     >
       {isLoading && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
       {children}
