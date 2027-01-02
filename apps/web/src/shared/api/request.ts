@@ -15,7 +15,7 @@ export class ApiError extends Error {
 const errorBodySchema = z.object({ message: z.string() });
 
 interface RequestOptions<T> {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
   /** Checks the response, so that a changed API fails here and not deep inside a component. */
   schema: z.ZodType<T>;
